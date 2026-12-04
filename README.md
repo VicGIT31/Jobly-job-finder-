@@ -20,31 +20,23 @@ Voir [l’audit de la version 0.6.2](docs/audits/2026-11-23-audit-jobly.md) pour
 
 ## Télécharger et installer
 
-La [version 0.5.0](https://github.com/VicGIT31/Internship-finders/releases/tag/v0.5.0) contient les véritables installateurs et les ZIP avec guide, empreintes SHA-256 et preuves de vérification.
+Téléchargez **Jobly 0.6.2** depuis la [Release GitHub](https://github.com/VicGIT31/Jobly-job-finder-/releases/tag/v0.6.2). Les ZIP incluent le guide, l’empreinte SHA-256 de l’installateur et les vérifications propres à la plateforme.
 
 | Système | Installation directe | ZIP avec guide et commande |
 | --- | --- | --- |
-| Windows x64 | [Installateur .exe](https://github.com/VicGIT31/Internship-finders/releases/download/v0.5.0/Jobly-0.5.0-win-x64.exe) | [ZIP Windows](https://github.com/VicGIT31/Internship-finders/releases/download/v0.5.0/Jobly-0.5.0-win32-x64.zip) |
-| macOS Apple Silicon | [Installateur .dmg](https://github.com/VicGIT31/Internship-finders/releases/download/v0.5.0/Jobly-0.5.0-mac-arm64.dmg) | [ZIP Mac](https://github.com/VicGIT31/Internship-finders/releases/download/v0.5.0/Jobly-0.5.0-darwin-arm64.zip) |
-| macOS Intel | [Installateur .dmg](https://github.com/VicGIT31/Internship-finders/releases/download/v0.5.0/Jobly-0.5.0-mac-x64.dmg) | [ZIP Mac Intel](https://github.com/VicGIT31/Internship-finders/releases/download/v0.5.0/Jobly-0.5.0-darwin-x64.zip) |
+| Windows x64 | [Installateur .exe](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win-x64.exe) | [ZIP Windows](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win32-x64.zip) |
+| macOS Apple Silicon | [Installateur .dmg](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-mac-arm64.dmg) | [ZIP Mac Apple Silicon](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-darwin-arm64.zip) |
+| macOS Intel | [Installateur .dmg](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-mac-x64.dmg) | [ZIP Mac Intel](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-darwin-x64.zip) |
 
 **Déjà installé sous Windows ?** Suivez le [guide de mise à jour par commande PowerShell](docs/MISE_A_JOUR_WINDOWS.md).
 
 Les installateurs et les ZIP de livraison sont disponibles dans les Releases GitHub lorsqu’une version est publiée. Les archives automatiques « Source code » contiennent les sources destinées au développement.
 
-Pour une installation classique, ouvrez le `.exe` sous Windows, ou le `.dmg` sur Mac puis copiez Jobly dans Applications. Aucun Node.js, npm, Docker, PostgreSQL ou Meilisearch à installer séparément. Les paquets sont non signés ; les protections de Windows et macOS restent actives. Les plateformes effectivement validées sont détaillées dans les preuves de livraison.
+Pour une installation classique, ouvrez le `.exe` sous Windows. Sur Mac, ouvrez le `.dmg`, puis copiez Jobly dans Applications. Aucun Node.js, npm, Docker, PostgreSQL ou Meilisearch à installer séparément. Les protections de Windows et macOS restent actives. L’état de la signature et les vérifications sont précisés dans la Release.
 
-## Métiers et territoires de la version 0.5.0
+## Métiers et territoires
 
-| Domaine | Contrats | Territoire de collecte |
-| --- | --- | --- |
-| Tech et informatique | Stages et alternances | France |
-| Assurance, BTS Assurance, banque, finance, comptabilité, audit et investissement | Stages et alternances | France |
-| Commerce, vente, marketing et communication | Tous les contrats reconnus | France et sources locales |
-| Auxiliaires vétérinaires et métiers animaliers | Tous les contrats reconnus | France et sources locales |
-| Café et barista | CDI, CDD, intérim, temps partiel, stages, alternances et autres contrats reconnus | Toute la Haute-Garonne ; Agen et Bordeaux à 30 km |
-
-La finance utilise 52 combinaisons de recherche nationales générées automatiquement. Barista utilise 24 combinaisons de recherche entre termes, zones et fournisseurs. Ce sont des requêtes de collecte, pas un nombre garanti d’offres. Une offre réelle de barista en CDD à Blagnac a été récupérée lors du contrôle réseau.
+La collecte nationale couvre les métiers, contrats et départements reconnus par les sources accessibles. Les connecteurs spécialisés complètent ce catalogue, notamment pour la tech, l’assurance, les métiers animaliers, le commerce et le métier de barista. [Fonctionnement de la collecte](docs/v0.6.2/COLLECTE.md)
 
 ## Utiliser l’application
 
@@ -79,14 +71,9 @@ Les sauvegardes contiennent des informations privées et ne sont pas chiffrées 
 
 L’actualisation des offres est automatique ; la mise à jour du programme se fait en installant la nouvelle version. Aucun mécanisme de mise à jour automatique du binaire n’est activé.
 
-## Vérifications de la livraison 0.5.0 publiée sur GitHub
+## Vérifications de la livraison 0.6.2
 
-- 399 tests Vitest dans 50 fichiers ; contrôle TypeScript et lint réussis.
-- Windows x64 : compilation native, installation NSIS, 13 contrôles d’exécutable et commande PowerShell sur le véritable ZIP réussis. [Build Windows](https://github.com/VicGIT31/Internship-finders/actions/runs/42486479883).
-- macOS arm64 : installation du DMG, 13 contrôles d’exécutable et commande d’installation depuis le ZIP réussis.
-- Captures à 390, 768 et 1440 px ouvertes et examinées sur les deux plateformes ; recherche, favoris, CV, candidature, sauvegarde/restauration et persistance vérifiés avec des données synthétiques isolées.
-
-Les empreintes et preuves propres à chaque plateforme sont incluses dans son ZIP. Les détails et limites sont dans [VERIFICATIONS.md](docs/v0.5.0/VERIFICATIONS.md). Les tests sur runners et machines de développement ne constituent pas un contrôle sur toutes les configurations ni une validation exhaustive de l’accessibilité.
+Chaque ZIP de livraison contient `SHA256SUMS.txt`, les contrôles exécutés sur le paquet natif et la preuve de vérification de la commande d’installation. L’[audit 0.6.2](docs/audits/2026-11-23-audit-jobly.md) couvre les limites de la collecte et les contrôles réalisés avant publication.
 
 ## Développer et construire
 
@@ -143,32 +130,31 @@ Le mode personnel n'utilise ni OAuth, ni mot de passe administrateur, ni `AUTH_S
 ## Documentation
 
 - [Audit des stages IA, diagnostic Thales et solutions proposées (9 novembre)](docs/audits/2026-11-09-stages-ia.md)
-- [Analyse et architecture actuelles](docs/v0.5.0/ANALYSE.md)
-- [Collecte automatique et scripts](docs/v0.5.0/COLLECTE.md)
-- [Vérifications Windows et Mac](docs/v0.5.0/VERIFICATIONS.md)
-- [Publication et mise à jour des installateurs](docs/v0.5.0/PUBLICATION.md)
+- [Architecture et données de la 0.6.2](docs/v0.6.2/ANALYSE.md)
+- [Collecte et recherche de la 0.6.2](docs/v0.6.2/COLLECTE.md)
+- [Options, code source et installateurs de la 0.6.2](https://github.com/VicGIT31/Jobly-job-finder-/releases/tag/v0.6.2)
 - [Guide d’installation](desktop/delivery/INSTALLER.md) et [historique des versions](CHANGELOG.md)
 - [Architecture du bureau, sécurité et construction native](desktop/README.md)
 
-Les documents 0.3.0, 0.4.0, 0.4.1 et les audits datés décrivent leurs versions respectives. Le code et les documents 0.5.0 font foi pour la version actuelle.
+Les guides des versions précédentes et les audits datés décrivent leurs versions respectives.
 
 Les anciens documents de contexte, guides web, audits d'octobre et cahier des charges Europe/Asie ont été retirés de l'arborescence courante après consolidation des informations utiles ici, dans l'analyse actuelle et dans le guide de collecte. Ils restent consultables dans [l'état historique du dépôt](https://github.com/VicGIT31/Internship-finders/tree/c6a7be1a03086788a3a52f9844958444f77e3857) ; ce cahier des charges décrit des intentions anciennes, pas des fonctionnalités garanties.
 
 <!-- COMMANDES-INSTALLATION -->
-## Installation de la version publiée 0.5.0 par une commande à copier-coller
+## Installation par une commande à copier-coller
 
 Téléchargez le ZIP de votre système dans **Téléchargements**. Ces commandes installent le paquet local pour votre utilisateur, vérifient son SHA-256 et ouvrent Jobly. Aucun Node.js, Docker, compte ou clé API n’est nécessaire.
 
 **macOS · Apple Silicon ou Intel**
 
 ```bash
-/bin/bash -c 'a=x64; [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && a=arm64; z="$HOME/Downloads/Jobly-0.5.0-darwin-$a.zip"; [ -f "$z" ] || { printf "%s\n" "Téléchargez le ZIP Jobly 0.5.0 pour votre Mac dans Téléchargements, puis réessayez."; exit 1; }; d=$(mktemp -d); /usr/bin/ditto -x -k "$z" "$d" && /bin/bash "$d/Jobly-0.5.0-darwin-$a/INSTALLER-macOS.sh"; r=$?; rm -rf "$d"; exit "$r"'
+/bin/bash -c 'a=x64; [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && a=arm64; z="$HOME/Downloads/Jobly-0.6.2-darwin-$a.zip"; [ -f "$z" ] || { printf "%s\n" "Téléchargez le ZIP Jobly 0.6.2 pour votre Mac dans Téléchargements, puis réessayez."; exit 1; }; d=$(mktemp -d); /usr/bin/ditto -x -k "$z" "$d" && /bin/bash "$d/Jobly-0.6.2-darwin-$a/INSTALLER-macOS.sh"; r=$?; rm -rf "$d"; exit "$r"'
 ```
 
 **Windows x64 · PowerShell**
 
 ```powershell
-$zip=Join-Path $HOME 'Downloads\Jobly-0.5.0-win32-x64.zip'; if(!(Test-Path -LiteralPath $zip)){throw 'Telechargez le ZIP Windows Jobly 0.5.0 dans Telechargements puis reessayez.'}; $work=Join-Path ([IO.Path]::GetTempPath()) ('Jobly-'+[guid]::NewGuid()); try { Expand-Archive -LiteralPath $zip -DestinationPath $work; $root=Join-Path $work 'Jobly-0.5.0-win32-x64'; $name='Jobly-0.5.0-win-x64.exe'; $setup=Join-Path $root ('installateurs\'+$name); $lines=@(Get-Content -LiteralPath (Join-Path $root 'SHA256SUMS.txt') | Where-Object { $_.EndsWith('  installateurs/'+$name) }); if($lines.Count -ne 1){throw 'Empreinte absente ou ambigue.'}; $want=($lines[0] -split '\s+')[0]; $sha=[Security.Cryptography.SHA256]::Create(); try{$actual=([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($setup)))).Replace('-','')}finally{$sha.Dispose()}; if($want -notmatch '^[a-fA-F0-9]{64}$' -or $actual -ine $want){throw 'Integrite incorrecte : installation annulee.'}; @(Get-Process -Name Jobly -ErrorAction SilentlyContinue) | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow(); if(!$_.WaitForExit(15000)){throw 'Fermez Jobly puis relancez la commande.'} }; $dest=if($env:JOBLY_INSTALL_DIR){$env:JOBLY_INSTALL_DIR}else{Join-Path $env:LOCALAPPDATA 'Programs\Jobly'}; $p=Start-Process -FilePath $setup -ArgumentList @('/S',('/D='+$dest)) -Wait -PassThru; if($p.ExitCode -ne 0){throw ('Installation interrompue : '+$p.ExitCode)}; if($env:JOBLY_NO_LAUNCH -ne '1'){Start-Process -FilePath (Join-Path $dest 'Jobly.exe')}; Write-Host ('Jobly installee dans '+$dest) } finally { if(Test-Path -LiteralPath $work){Remove-Item -LiteralPath $work -Recurse -Force} }
+$zip=Join-Path $HOME 'Downloads\Jobly-0.6.2-win32-x64.zip'; if(!(Test-Path -LiteralPath $zip)){throw 'Telechargez le ZIP Windows Jobly 0.6.2 dans Telechargements puis reessayez.'}; $work=Join-Path ([IO.Path]::GetTempPath()) ('Jobly-'+[guid]::NewGuid()); try { Expand-Archive -LiteralPath $zip -DestinationPath $work; $root=Join-Path $work 'Jobly-0.6.2-win32-x64'; $name='Jobly-0.6.2-win-x64.exe'; $setup=Join-Path $root ('installateurs\'+$name); $lines=@(Get-Content -LiteralPath (Join-Path $root 'SHA256SUMS.txt') | Where-Object { $_.EndsWith('  installateurs/'+$name) }); if($lines.Count -ne 1){throw 'Empreinte absente ou ambigue.'}; $want=($lines[0] -split '\s+')[0]; $sha=[Security.Cryptography.SHA256]::Create(); try{$actual=([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($setup)))).Replace('-','')}finally{$sha.Dispose()}; if($want -notmatch '^[a-fA-F0-9]{64}$' -or $actual -ine $want){throw 'Integrite incorrecte : installation annulee.'}; @(Get-Process -Name Jobly -ErrorAction SilentlyContinue) | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow(); if(!$_.WaitForExit(15000)){throw 'Fermez Jobly puis relancez la commande.'} }; $dest=if($env:JOBLY_INSTALL_DIR){$env:JOBLY_INSTALL_DIR}else{Join-Path $env:LOCALAPPDATA 'Programs\Jobly'}; $p=Start-Process -FilePath $setup -ArgumentList @('/S',('/D='+$dest)) -Wait -PassThru; if($p.ExitCode -ne 0){throw ('Installation interrompue : '+$p.ExitCode)}; if($env:JOBLY_NO_LAUNCH -ne '1'){Start-Process -FilePath (Join-Path $dest 'Jobly.exe')}; Write-Host ('Jobly installee dans '+$dest) } finally { if(Test-Path -LiteralPath $work){Remove-Item -LiteralPath $work -Recurse -Force} }
 ```
 
 Les données personnelles sont conservées lors des mises à jour. Les protections du système restent actives ; une signature éditeur reconnue nécessite les certificats de publication.
