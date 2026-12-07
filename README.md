@@ -24,15 +24,14 @@ Téléchargez **Jobly 0.6.2** depuis la [Release GitHub](https://github.com/VicG
 
 | Système | Installation directe | ZIP avec guide et commande |
 | --- | --- | --- |
-| Windows x64 | [Installateur .exe](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win-x64.exe) | [ZIP Windows](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win32-x64.zip) |
 | macOS Apple Silicon | [Installateur .dmg](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-mac-arm64.dmg) | [ZIP Mac Apple Silicon](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-darwin-arm64.zip) |
-| macOS Intel | [Installateur .dmg](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-mac-x64.dmg) | [ZIP Mac Intel](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-darwin-x64.zip) |
+| macOS Intel | [Paquets Intel dans la Release](https://github.com/VicGIT31/Jobly-job-finder-/releases/tag/v0.6.2#assets) | `Jobly-0.6.2-darwin-x64.zip` |
 
-**Déjà installé sous Windows ?** Suivez le [guide de mise à jour par commande PowerShell](docs/MISE_A_JOUR_WINDOWS.md).
+**Windows x64** · La publication de la 0.6.2 est en pause.
 
 Les installateurs et les ZIP de livraison sont disponibles dans les Releases GitHub lorsqu’une version est publiée. Les archives automatiques « Source code » contiennent les sources destinées au développement.
 
-Pour une installation classique, ouvrez le `.exe` sous Windows. Sur Mac, ouvrez le `.dmg`, puis copiez Jobly dans Applications. Aucun Node.js, npm, Docker, PostgreSQL ou Meilisearch à installer séparément. Les protections de Windows et macOS restent actives. L’état de la signature et les vérifications sont précisés dans la Release.
+Sur Mac, ouvrez le `.dmg`, puis copiez Jobly dans Applications. Aucun Node.js, npm, Docker, PostgreSQL ou Meilisearch à installer séparément. L’état de la signature et les vérifications sont précisés dans la Release.
 
 ## Métiers et territoires
 
@@ -149,12 +148,6 @@ Téléchargez le ZIP de votre système dans **Téléchargements**. Ces commandes
 
 ```bash
 /bin/bash -c 'a=x64; [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && a=arm64; z="$HOME/Downloads/Jobly-0.6.2-darwin-$a.zip"; [ -f "$z" ] || { printf "%s\n" "Téléchargez le ZIP Jobly 0.6.2 pour votre Mac dans Téléchargements, puis réessayez."; exit 1; }; d=$(mktemp -d); /usr/bin/ditto -x -k "$z" "$d" && /bin/bash "$d/Jobly-0.6.2-darwin-$a/INSTALLER-macOS.sh"; r=$?; rm -rf "$d"; exit "$r"'
-```
-
-**Windows x64 · PowerShell**
-
-```powershell
-$zip=Join-Path $HOME 'Downloads\Jobly-0.6.2-win32-x64.zip'; if(!(Test-Path -LiteralPath $zip)){throw 'Telechargez le ZIP Windows Jobly 0.6.2 dans Telechargements puis reessayez.'}; $work=Join-Path ([IO.Path]::GetTempPath()) ('Jobly-'+[guid]::NewGuid()); try { Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop; [IO.Compression.ZipFile]::ExtractToDirectory($zip,$work); $root=Join-Path $work 'Jobly-0.6.2-win32-x64'; $name='Jobly-0.6.2-win-x64.exe'; $setup=Join-Path $root ('installateurs\'+$name); $lines=@(Get-Content -LiteralPath (Join-Path $root 'SHA256SUMS.txt') | Where-Object { $_.EndsWith('  installateurs/'+$name) }); if($lines.Count -ne 1){throw 'Empreinte absente ou ambigue.'}; $want=($lines[0] -split '\s+')[0]; $sha=[Security.Cryptography.SHA256]::Create(); try{$actual=([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($setup)))).Replace('-','')}finally{$sha.Dispose()}; if($want -notmatch '^[a-fA-F0-9]{64}$' -or $actual -ine $want){throw 'Integrite incorrecte : installation annulee.'}; @(Get-Process -Name Jobly -ErrorAction SilentlyContinue) | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow(); if(!$_.WaitForExit(15000)){throw 'Fermez Jobly puis relancez la commande.'} }; $dest=if($env:JOBLY_INSTALL_DIR){$env:JOBLY_INSTALL_DIR}else{Join-Path $env:LOCALAPPDATA 'Programs\Jobly'}; $p=Start-Process -FilePath $setup -ArgumentList @('/S',('/D='+$dest)) -Wait -PassThru; if($p.ExitCode -ne 0){throw ('Installation interrompue : '+$p.ExitCode)}; if($env:JOBLY_NO_LAUNCH -ne '1'){Start-Process -FilePath (Join-Path $dest 'Jobly.exe')}; Write-Host ('Jobly installee dans '+$dest) } finally { if(Test-Path -LiteralPath $work){Remove-Item -LiteralPath $work -Recurse -Force} }
 ```
 
 Les données personnelles sont conservées lors des mises à jour. Les protections du système restent actives ; une signature éditeur reconnue nécessite les certificats de publication.
