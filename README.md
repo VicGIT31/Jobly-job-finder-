@@ -126,7 +126,7 @@ Le seed prépare uniquement le profil personnel, sans compte de démonstration n
 | `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | Emails en console par défaut ; Resend facultatif en mode web |
 | `ANTHROPIC_API_KEY` | Brouillons IA facultatifs en mode web ; sans clé, gabarit local explicitement identifié |
 
-Le mode personnel n'utilise ni OAuth, ni mot de passe administrateur, ni `AUTH_SECRET`. Les anciens connecteurs JSearch et France Travail OAuth ne sont plus actifs. La collecte directe ne nécessite pas leurs clés. Le complément de découverte Tavily a sa [configuration distincte](docs/v0.5.0/COLLECTE.md#désactiver-ou-configurer-le-complément).
+Le profil Jobly est local et ne nécessite ni mot de passe administrateur ni `AUTH_SECRET`. L’autorisation OAuth d’un assistant est facultative. Les anciens connecteurs JSearch et France Travail OAuth ne sont plus actifs. Le complément de découverte Tavily a sa [configuration distincte](docs/v0.5.0/COLLECTE.md#désactiver-ou-configurer-le-complément).
 
 ## Documentation
 
