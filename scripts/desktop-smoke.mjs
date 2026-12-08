@@ -1,10 +1,13 @@
 import { _electron as electron } from "playwright-core";
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import assert from "node:assert/strict";
 import pg from "pg";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 const executable = process.env.JOBLY_TEST_EXECUTABLE ?? (process.platform === "darwin" ? resolve(`release/mac${process.arch === "arm64" ? "-arm64" : ""}/Jobly.app/Contents/MacOS/Jobly`) : resolve("release/win-unpacked/Jobly.exe"));
 if (!existsSync(executable)) throw new Error(`Application empaquetée absente : ${executable}`);
 const artifacts = resolve(process.env.JOBLY_TEST_ARTIFACTS ?? "reports/desktop");
@@ -55,6 +58,26 @@ try {
   await page.screenshot({ path: join(artifacts, "profil-initial.png") });
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByRole("heading", { name: "Choisissez votre modèle d’IA" }).waitFor();
+  await page.getByRole("radio", { name: /^ChatGPT/ }).check();
+  const chatgptStatus = await page.evaluate(() => window.joblyDesktop.subscriptionStatus("chatgpt"));
+  assert.equal(chatgptStatus.connected, false);
+  assert.equal(chatgptStatus.signedIn, false);
+  await app.evaluate(({ shell }) => {
+    shell.openExternal = async (target) => {
+      globalThis.__joblyChatGPTOrigin = new URL(target).origin;
+      throw new Error("Le navigateur est simulé pendant la vérification.");
+    };
+  });
+  await page.getByRole("button", { name: "Continuer avec ChatGPT" }).click();
+  await page.getByRole("alert").filter({ hasText: /connexion ChatGPT/ }).waitFor();
+  assert.equal(await app.evaluate(() => globalThis.__joblyChatGPTOrigin), "https://auth.openai.com");
+  const claudeBundle = join(artifacts, "Jobly-Claude.mcpb");
+  await app.evaluate(({ dialog }, destination) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: destination });
+  }, claudeBundle);
+  await page.getByRole("button", { name: "Exporter le connecteur" }).click();
+  await page.getByText("Connecteur exporté", { exact: false }).waitFor();
+  assert.deepEqual(await readFile(claudeBundle), await readFile(join(resourcesPath, "Jobly-Claude.mcpb")));
   const copilotOption = page.getByRole("radio", { name: /^GitHub Copilot/ });
   await copilotOption.check();
   const copilotStatus = await page.evaluate(() => window.joblyDesktop.subscriptionStatus("copilot"));
@@ -78,7 +101,7 @@ try {
   await page.waitForURL(/\/offres/);
   assert.equal((await page.evaluate(() => window.joblyDesktop.status())).assistantConfigured, true);
   await page.setViewportSize({ width: 1100, height: 900 });
-  checks.push("Accueil, profil local et choix Copilot / Ollama au premier lancement");
+  checks.push("Profil local, démarrage de l’autorisation officielle ChatGPT et choix Copilot / Ollama");
   // Let client effects register global shortcuts before exercising them. The
   // static heading can be visible one paint before React's passive effects.
   await page.waitForTimeout(100);
@@ -163,6 +186,39 @@ try {
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.goto(origin + "/offres/desktop-qa-commerce"); await page.getByRole("heading", { name: "Commercial CDI — vérification" }).waitFor();
   await page.screenshot({ path: join(artifacts, "fiche-offre.png"), fullPage: true });
+  await page.getByRole("button", { name: "Partager avec Claude" }).click();
+  await page.getByText("Offre partagée pour 30 min.", { exact: false }).waitFor();
+  const extension = join(artifacts, "claude-extension");
+  const fakeHome = join(artifacts, "claude-home");
+  const appData = process.platform === "win32" ? fakeHome : join(fakeHome, "Library", "Application Support");
+  const sharedDirectory = join(appData, "Jobly", "private");
+  await mkdir(sharedDirectory, { recursive: true });
+  await mkdir(extension, { recursive: true });
+  execFileSync("tar", ["-xf", claudeBundle, "-C", extension]);
+  const share = join(profile, "private", "shared-claude-offer.json");
+  const isolatedShare = join(sharedDirectory, "shared-claude-offer.json");
+  await copyFile(share, isolatedShare);
+  const claudeManifest = JSON.parse(await readFile(join(extension, "manifest.json"), "utf8"));
+  const client = new Client({ name: "Jobly smoke test", version: appVersion });
+  const transport = new StdioClientTransport({
+    command: process.execPath, args: [join(extension, claudeManifest.server.entry_point)],
+    env: { ...process.env, HOME: fakeHome, APPDATA: appData },
+  });
+  try {
+    await client.connect(transport);
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map((tool) => tool.name), ["lire_offre_jobly"]);
+    const result = await client.callTool({ name: "lire_offre_jobly" });
+    const offer = JSON.parse(result.content[0].text);
+    assert.equal(offer.title, "Commercial CDI — vérification");
+    assert.deepEqual(Object.keys(offer).sort(), ["city", "company", "contract", "description", "title"]);
+    await writeFile(isolatedShare, JSON.stringify({ offer, expiresAt: Date.now() - 1 }));
+    const expired = await client.callTool({ name: "lire_offre_jobly" });
+    assert.match(expired.content[0].text, /Aucune offre récente/);
+  } finally { await client.close(); }
+  await page.evaluate(() => window.joblyDesktop.claudeClear());
+  assert.equal(existsSync(share), false);
+  checks.push("Export du connecteur Claude, lecture MCP de l’offre choisie, expiration et effacement");
   await app.evaluate(({ shell }) => { shell.openExternal = async (url) => { globalThis.__joblyLastExternal = url; }; });
   await page.getByRole("link", { name: /^Postuler sur example\.com/ }).click();
   let external; for (let attempt = 0; attempt < 200 && !external; attempt++) { await pause(100); external = await app.evaluate(() => globalThis.__joblyLastExternal); } assert.equal(external, "https://example.com/careers");

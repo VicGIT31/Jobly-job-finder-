@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 0.6.3
+
+- Connexion à un abonnement ChatGPT éligible dans l’Assistant de classement.
+- Connecteur Claude Desktop pour analyser une annonce explicitement partagée depuis Jobly.
+
 ## 0.6.2
 
 - Sélection des modèles du compte GitHub Copilot et connexion dans le navigateur.

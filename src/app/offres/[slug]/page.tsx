@@ -20,6 +20,7 @@ import { Markdown } from "@/components/markdown";
 import { OfferCard, formatDateFr, formatSalary, timeAgo } from "@/components/offers/offer-card";
 import { CompanyLogo } from "@/components/offers/company-logo";
 import { SaveOfferButton } from "@/components/offers/save-offer-button";
+import { ClaudeShareButton } from "@/components/offers/claude-share-button";
 import { AlreadyAppliedButton } from "@/components/applications/already-applied-button";
 import { HideOfferButton } from "@/components/offers/hide-offer-button";
 import { MatchScoreCard } from "@/components/offers/match-score-card";
@@ -356,6 +357,7 @@ export default async function OffrePage({
               </div>
             </div>
 
+            {!isExpired && process.env.JOBLY_DESKTOP === "1" && <ClaudeShareButton slug={offer.slug} />}
             <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-[13px]">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink/60">Publiée le</dt>

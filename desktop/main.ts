@@ -1,12 +1,13 @@
 import { app, BrowserWindow, Menu, dialog, ipcMain, shell, session, utilityProcess, nativeImage, type UtilityProcess, type IpcMainInvokeEvent } from "electron";
 import { appendFileSync, existsSync } from "node:fs";
-import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile, rename, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { LocalDatabase, freePort } from "./database";
 import { createBackup, restoreBackup } from "./backup";
 import { startSubscription } from "./subscription";
+import { claudeOfferPath, shareOfferWithClaude } from "./claude-offer";
 import { MODEL_ASSISTANTS, type RemoteAssistant } from "../src/lib/collection-assistant";
 
 app.setName("Jobly");
@@ -201,6 +202,26 @@ async function start() {
   ipcMain.handle("jobly:subscription-status", (event, provider) => { validate(event); return subscription!.status(providerFrom(provider)); });
   ipcMain.handle("jobly:subscription-connect", (event, provider) => { validate(event); return subscription!.connect(providerFrom(provider)); });
   ipcMain.handle("jobly:subscription-disconnect", (event, provider) => { validate(event); return subscription!.disconnect(providerFrom(provider)); });
+  ipcMain.handle("jobly:claude-export", async (event) => {
+    validate(event);
+    const result = await dialog.showSaveDialog(window!, {
+      title: "Exporter le connecteur Claude Desktop",
+      defaultPath: join(app.getPath("downloads"), "Jobly-Claude.mcpb"),
+      filters: [{ name: "Extension Claude Desktop", extensions: ["mcpb"] }],
+    });
+    if (result.canceled || !result.filePath) return false;
+    await copyFile(join(resources, "Jobly-Claude.mcpb"), result.filePath);
+    return true;
+  });
+  ipcMain.handle("jobly:claude-share", async (event, slug) => {
+    validate(event);
+    const offer = await api("claude-offer", { slug });
+    await shareOfferWithClaude(userData, offer);
+  });
+  ipcMain.handle("jobly:claude-clear", async (event) => {
+    validate(event);
+    await rm(claudeOfferPath(userData), { force: true });
+  });
   ready = true;
   const welcome = !smoke && !status.assistantConfigured;
   await window.loadURL(origin + (welcome ? "/assistant?bienvenue=1" : config.lastPath?.startsWith("/offres") ? config.lastPath : "/"));

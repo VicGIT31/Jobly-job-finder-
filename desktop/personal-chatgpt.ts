@@ -41,6 +41,7 @@ export async function personalChatGPT(directory: string): Promise<ModelProvider>
     const visible = connected ? await models().catch(() => []) : [];
     return {
       connected,
+      signedIn: session.status === "connected" || session.status === "reauth_required",
       models: visible,
       message: connected && !visible.length ? "Aucun modèle disponible. Vérifiez les autorisations et les limites de votre abonnement."
         : session.status === "connected" && !session.sharing ? "Autorisez l’utilisation de votre abonnement ChatGPT pour afficher les modèles."

@@ -14,6 +14,8 @@ import { expireStaleOffers } from "@/server/ingest/freshness";
 import { sendDailyAlerts } from "@/server/alerts/send";
 import { reconcileSearchIndex } from "@/server/search/reconcile";
 import { getIngestionProgress } from "@/server/ingest/progress";
+import { STUDENT_OFFER_WHERE } from "@/server/offers/public-scope";
+import { CONTRACT_LABELS } from "@/lib/search-params";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +49,22 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!authorized(request)) return new NextResponse(null, { status: 404 });
   const body = await request.json().catch(() => null);
+  if (body?.action === "claude-offer") {
+    const slug = z.string().min(1).max(250).safeParse(body.slug);
+    if (!slug.success) return NextResponse.json({ error: "Offre invalide." }, { status: 400 });
+    const offer = await prisma.jobOffer.findFirst({
+      where: { ...STUDENT_OFFER_WHERE, slug: slug.data, status: { not: "EXPIRED" } },
+      select: { title: true, company: { select: { name: true } }, city: true, contractType: true, description: true },
+    });
+    if (!offer) return NextResponse.json({ error: "Offre indisponible." }, { status: 404 });
+    return NextResponse.json({
+      title: offer.title.slice(0, 250),
+      company: offer.company.name.slice(0, 250),
+      city: offer.city.slice(0, 250),
+      contract: CONTRACT_LABELS[offer.contractType],
+      description: offer.description.slice(0, 6000),
+    });
+  }
   if (body?.action === "collect") {
     if (state.desktopCollecting) return NextResponse.json({ ok: true, collecting: true });
     if (!body.manual && !((await getWelcome()).completed)) return NextResponse.json({ ok: true, paused: true });

@@ -3,19 +3,14 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { createCopilot } from "./copilot";
 import { ollama } from "./ollama";
+import { personalChatGPT } from "./personal-chatgpt";
 import type { ModelProvider } from "./model-provider";
 import type { RemoteAssistant } from "../src/lib/collection-assistant";
 
-declare const JOBLY_PERSONAL_CHATGPT: boolean;
-
 export async function startSubscription(directory: string, resources: string) {
   const providers: Partial<Record<RemoteAssistant, ModelProvider>> = {
-    copilot: createCopilot(resources, directory), ollama,
+    chatgpt: await personalChatGPT(directory), copilot: createCopilot(resources, directory), ollama,
   };
-  if (JOBLY_PERSONAL_CHATGPT) {
-    const { personalChatGPT } = await import("./personal-chatgpt");
-    providers.chatgpt = await personalChatGPT(directory);
-  }
   const present = Object.keys(providers) as RemoteAssistant[];
   const unavailable = { connected: false, models: [] };
   const secret = randomBytes(32).toString("hex");

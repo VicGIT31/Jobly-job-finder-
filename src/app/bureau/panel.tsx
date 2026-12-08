@@ -5,7 +5,15 @@ import { Download, FolderOpen, RefreshCw, WifiOff, Mail } from "lucide-react";
 
 type Status = { progress?: import("@/server/ingest/progress").IngestionProgress | null; configured: boolean; offers: number; collecting: boolean; error: string | null; selectedSources: string[]; sources: { id: string; label: string; group?: string }[]; runs: { id: string; label: string; ok: boolean; fetched: number; error: string | null; startedAt: string }[]; messages: { subject: string; text: string; at: string; to: string }[] };
 type Bridge = { subscriptionStatus(provider: import("@/lib/collection-assistant").RemoteAssistant): Promise<import("@/lib/collection-assistant").SubscriptionStatus>; subscriptionConnect(provider: import("@/lib/collection-assistant").RemoteAssistant): Promise<import("@/lib/collection-assistant").SubscriptionStatus>; subscriptionDisconnect(provider: import("@/lib/collection-assistant").RemoteAssistant): Promise<import("@/lib/collection-assistant").SubscriptionStatus>; status(): Promise<Status>; collect(data?: { city: string }): Promise<unknown>; cancel(): Promise<unknown>; repair(): Promise<unknown>; sources(ids: string[]): Promise<unknown>; backup(): Promise<string | null>; restore(): Promise<string | null>; openData(): Promise<unknown> };
-declare global { interface Window { joblyDesktop?: Bridge } }
+declare global {
+  interface Window {
+    joblyDesktop?: Bridge & {
+      claudeExport(): Promise<boolean>;
+      claudeShare(slug: string): Promise<void>;
+      claudeClear(): Promise<void>;
+    };
+  }
+}
 const GROUPS: [string, string][]  = [["NATIONAL", "France · tous secteurs"], ["TECH", "Tech · stages et alternances"], ["COMMERCE", "Commerce, marketing et communication"], ["FINANCE", "Assurance, banque et finance"], ["HOSPITALITY", "Barista · Haute-Garonne, Agen et Bordeaux"], ["ASV", "ASV et métiers animaliers"], ["RECRUITERS", "Pages recruteurs (cliniques, refuges, employeurs)"]];
 
 export function DesktopPanel() {

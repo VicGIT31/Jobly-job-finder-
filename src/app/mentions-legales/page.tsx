@@ -65,8 +65,11 @@ export default async function MentionsLegalesPage() {
             Assistant de classement
           </h2>
           <p className="mt-2">
-            Si vous sélectionnez GitHub Copilot, Jobly transmet de courts extraits d’annonces au fournisseur choisi via GitHub. Ollama traite ces extraits sur votre ordinateur.
+            Si vous sélectionnez ChatGPT ou GitHub Copilot, Jobly transmet de courts extraits d’annonces au service choisi. Ollama traite ces extraits sur votre ordinateur.
             Votre CV, votre profil, vos favoris et vos notes sont exclus des requêtes de classement. Vous pouvez changer de modèle ou désactiver l’assistant à tout moment.
+          </p>
+          <p className="mt-2">
+            Le connecteur Claude Desktop donne accès à l’annonce que vous choisissez dans Jobly pendant 30 minutes. Claude utilise cette annonce lorsque vous demandez de la lire. L’authentification à Claude se fait dans Claude Desktop.
           </p>
         </section>
       </div>

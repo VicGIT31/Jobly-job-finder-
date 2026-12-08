@@ -1,4 +1,4 @@
-name: Publish verified Windows installer
+name: Publish verified desktop installers
 
 on:
   workflow_dispatch:
@@ -11,6 +11,11 @@ on:
         description: Native build run ID for the release tag
         required: true
         type: string
+      platform:
+        description: Packages to publish
+        type: choice
+        options: [windows, all]
+        default: windows
 
 permissions:
   actions: read
@@ -25,22 +30,25 @@ jobs:
     env:
       BUILD_RUN: ${{ inputs.build_run }}
       RELEASE_TAG: ${{ inputs.release_tag }}
+      RELEASE_PLATFORM: ${{ inputs.platform }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and verify the native Windows build
+      - name: Fetch and verify the native builds
         shell: bash
         run: |
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
           git fetch --no-tags --depth=1 origin "refs/tags/$RELEASE_TAG"
           tag_commit=$(git rev-parse 'FETCH_HEAD^{commit}')
-          gh run view "$BUILD_RUN" --json headSha,workflowName,jobs |
-            jq -e --arg sha "$tag_commit" '
-              .headSha == $sha and .workflowName == "Jobly desktop" and
-              any(.jobs[]; (.name | endswith(", win-x64)")) and .conclusion == "success")
-            '
-          gh run download "$BUILD_RUN" --name Jobly-win-x64 --dir publish
+          builds=$(gh run view "$BUILD_RUN" --json headSha,workflowName,jobs)
+          jq -e --arg sha "$tag_commit" '.headSha == $sha and .workflowName == "Jobly desktop"' <<< "$builds"
+          targets=(win-x64)
+          if [[ "$RELEASE_PLATFORM" == "all" ]]; then targets+=(mac-arm64 mac-x64); fi
+          for target in "${targets[@]}"; do
+            jq -e --arg suffix ", $target)" 'any(.jobs[]; (.name | endswith($suffix)) and .conclusion == "success")' <<< "$builds"
+            gh run download "$BUILD_RUN" --name "Jobly-$target" --dir publish
+          done
           python3 - <<'PY'
           import hashlib
           import json
@@ -50,33 +58,39 @@ jobs:
           import zipfile
 
           version = os.environ["RELEASE_TAG"][1:]
-          root = f"Jobly-{version}-win32-x64"
-          installer = f"Jobly-{version}-win-x64.exe"
           directory = Path("publish")
-          with zipfile.ZipFile(directory / f"{root}.zip") as archive:
-              manifest = json.loads(archive.read(f"{root}/build-manifest.json"))
-              native = json.loads(archive.read(f"{root}/verification.json"))
-              command = json.loads(archive.read(f"{root}/commande-verification.json"))
-              assert manifest["version"] == native["appVersion"] == command["version"] == version
-              assert native["passed"] is True and command["passed"] is True
-              for proof in (manifest, native, command):
-                  assert (proof["platform"], proof["arch"]) == ("win32", "x64")
-                  assert proof["sourceDigest"] == manifest["sourceDigest"]
-              path = f"installateurs/{installer}"
-              expected, recorded_path = archive.read(f"{root}/SHA256SUMS.txt").decode().split()
-              assert recorded_path == path
-              with archive.open(f"{root}/{path}") as source, (directory / installer).open("wb") as target:
-                  shutil.copyfileobj(source, target)
-              with (directory / installer).open("rb") as stream:
-                  assert hashlib.file_digest(stream, "sha256").hexdigest() == expected
-              print(f"Windows x64: {len(native['checks'])} native checks, installation command and installer checksum verified.")
+          targets = [("win32", "x64", "win", "exe")]
+          if os.environ["RELEASE_PLATFORM"] == "all":
+              targets.extend([("darwin", "arm64", "mac", "dmg"), ("darwin", "x64", "mac", "dmg")])
+          for platform, arch, label, extension in targets:
+              root = f"Jobly-{version}-{platform}-{arch}"
+              installer = f"Jobly-{version}-{label}-{arch}.{extension}"
+              with zipfile.ZipFile(directory / f"{root}.zip") as archive:
+                  manifest = json.loads(archive.read(f"{root}/build-manifest.json"))
+                  native = json.loads(archive.read(f"{root}/verification.json"))
+                  command = json.loads(archive.read(f"{root}/commande-verification.json"))
+                  assert manifest["version"] == native["appVersion"] == command["version"] == version
+                  assert native["passed"] is True and command["passed"] is True
+                  for proof in (manifest, native, command):
+                      assert (proof["platform"], proof["arch"]) == (platform, arch)
+                      assert proof["sourceDigest"] == manifest["sourceDigest"]
+                  path = f"installateurs/{installer}"
+                  expected, recorded_path = archive.read(f"{root}/SHA256SUMS.txt").decode().split()
+                  assert recorded_path == path
+                  with archive.open(f"{root}/{path}") as source, (directory / installer).open("wb") as target:
+                      shutil.copyfileobj(source, target)
+                  with (directory / installer).open("rb") as stream:
+                      assert hashlib.file_digest(stream, "sha256").hexdigest() == expected
+                  print(f"{platform} {arch}: {len(native['checks'])} native checks, command and installer checksum verified.")
           PY
       - name: Attach the installer, ZIP and checksums to the release
         shell: bash
         run: |
-          endpoint="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
-          gh api "$endpoint" | jq -e '.draft == false and .immutable == false'
-          for file in publish/*.exe publish/*.zip; do
+          release_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -esr --arg tag "$RELEASE_TAG" '[.[][] | select(.tag_name == $tag and .immutable == false)] | if length == 1 then .[0].id else error("Expected one editable release") end')
+          endpoint="repos/$GITHUB_REPOSITORY/releases/$release_id"
+          shopt -s nullglob
+          for file in publish/*.dmg publish/*.exe publish/*.zip; do
             name=${file##*/}
             expected=$(sha256sum "$file" | cut -d ' ' -f 1)
             digest=$(gh api "$endpoint" | jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest')

@@ -1,4 +1,7 @@
-# Jobly 0.6.2
+# Jobly 0.6.3
+
+- Connectez votre compte ChatGPT depuis **Assistant** pour classer les annonces avec les modèles accessibles à votre abonnement éligible. Usage local personnel non commercial.
+- Exportez le connecteur Claude Desktop pour analyser une annonce choisie. Le partage expire après 30 minutes et reste effaçable à tout moment.
 
 - Profil local par installation. Le choix de l’assistant reste modifiable depuis le menu Assistant.
 - GitHub Copilot affiche les modèles autorisés via votre propre compte GitHub. Ollama affiche les modèles conversationnels installés sur votre ordinateur.

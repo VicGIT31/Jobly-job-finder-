@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Cpu, GitBranch, LoaderCircle, Monitor, Sparkles } from "lucide-react";
 import type { AssistantProvider, AssistantSettings, RemoteAssistant, SubscriptionStatus } from "@/lib/collection-assistant";
+import { ClaudeDesktop } from "./claude-desktop";
 
 const SOURCES = {
-  chatgpt: { name: "ChatGPT", description: "Modèles de votre abonnement · édition personnelle", icon: Sparkles },
+  chatgpt: { name: "ChatGPT", description: "Classement avec votre abonnement ChatGPT, selon les modèles autorisés", icon: Sparkles },
   copilot: { name: "GitHub Copilot", description: "Claude, Gemini, Grok et autres modèles selon votre abonnement", icon: GitBranch },
   ollama: { name: "Ollama sur cet ordinateur", description: "Mistral et autres modèles téléchargés, sans abonnement", icon: Monitor },
 } as const;
@@ -61,10 +62,21 @@ export function AssistantForm({ initial, profile, welcome, providers }: {
   }
 
   async function disconnect() {
+    setError("");
+    setConnecting(true);
     try {
       const value = await window.joblyDesktop?.subscriptionDisconnect("chatgpt");
       if (value) { updateAccount("chatgpt", value); setProvider("local"); }
-    } catch { setError("La déconnexion n’a pas abouti."); }
+      if (initial.provider === "chatgpt" && !welcome) {
+        const response = await fetch("/api/collection-assistant", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "local", model: "", dailyCalls: initial.dailyCalls, welcome: false }),
+        });
+        if (!response.ok) throw new Error();
+        router.refresh();
+      }
+    } catch { setError("Impossible de terminer la déconnexion. Réessayez."); }
+    finally { setConnecting(false); }
   }
 
   function choose(source: AssistantProvider) {
@@ -154,12 +166,12 @@ export function AssistantForm({ initial, profile, welcome, providers }: {
               <label className="grid max-w-xs gap-1.5 text-sm font-semibold">Nombre maximum de lots par jour
                 <input className="input-ink" type="number" min={1} max={30} required value={Number.isNaN(dailyCalls) ? "" : dailyCalls} onChange={(event) => setDailyCalls(event.target.valueAsNumber)} />
               </label>
-              {provider === "chatgpt" && <div className="flex flex-wrap items-center gap-4 text-sm">
-                <a className="link" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Gérer l’usage ChatGPT</a>
-                <button type="button" className="btn-ghost" onClick={() => void disconnect()}>Déconnecter ChatGPT</button>
-              </div>}
               {provider === "ollama" && <button type="button" className="btn-ghost justify-self-start" onClick={() => void connect()} disabled={connecting}>Actualiser les modèles</button>}
             </>}
+            {provider === "chatgpt" && account?.signedIn && <div className="flex flex-wrap items-center gap-4 text-sm">
+              <a className="link" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Gérer l’usage ChatGPT</a>
+              <button type="button" className="btn-ghost" disabled={connecting} onClick={() => void disconnect()}>Déconnecter ChatGPT</button>
+            </div>}
           </div>}
         </>}
         {error && <p className="mt-4 text-danger" role="alert">{error}</p>}
@@ -172,6 +184,7 @@ export function AssistantForm({ initial, profile, welcome, providers }: {
           </button>
         </div>
       </form>
+      {step === 2 && providers.length > 0 && <ClaudeDesktop />}
     </div>
   );
 }
