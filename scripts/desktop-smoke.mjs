@@ -199,6 +199,7 @@ try {
   const isolatedShare = join(sharedDirectory, "shared-claude-offer.json");
   await copyFile(share, isolatedShare);
   const claudeManifest = JSON.parse(await readFile(join(extension, "manifest.json"), "utf8"));
+  assert.equal(claudeManifest.manifest_version, "0.3");
   const client = new Client({ name: "Jobly smoke test", version: appVersion });
   const transport = new StdioClientTransport({
     command: process.execPath, args: [join(extension, claudeManifest.server.entry_point)],

@@ -12,7 +12,7 @@ export async function buildClaudeConnector(resources, version) {
   });
   const entry = "server/index.cjs";
   const manifest = {
-    mcpb_version: "0.1",
+    manifest_version: "0.3",
     name: "jobly",
     display_name: "Jobly",
     version,
