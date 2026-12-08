@@ -25,7 +25,7 @@ Téléchargez **Jobly 0.6.2** depuis la [Release GitHub](https://github.com/VicG
 | Système | Installation directe | ZIP avec guide et commande |
 | --- | --- | --- |
 | macOS Apple Silicon | [Installateur .dmg](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-mac-arm64.dmg) | [ZIP Mac Apple Silicon](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-darwin-arm64.zip) |
-| macOS Intel | [Paquets Intel dans la Release](https://github.com/VicGIT31/Jobly-job-finder-/releases/tag/v0.6.2#assets) | `Jobly-0.6.2-darwin-x64.zip` |
+| macOS Intel | DMG inclus dans le ZIP | [ZIP Mac Intel vérifié sur GitHub Actions](https://github.com/VicGIT31/Jobly-job-finder-/actions/runs/48040022004/artifacts/16158164070) |
 
 **Windows x64** · La publication de la 0.6.2 est en pause.
 
