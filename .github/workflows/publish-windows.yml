@@ -14,7 +14,7 @@ on:
       platform:
         description: Packages to publish
         type: choice
-        options: [windows, all]
+        options: [windows, windows-and-apple-silicon, all]
         default: windows
 
 permissions:
@@ -44,7 +44,8 @@ jobs:
           builds=$(gh run view "$BUILD_RUN" --json headSha,workflowName,jobs)
           jq -e --arg sha "$tag_commit" '.headSha == $sha and .workflowName == "Jobly desktop"' <<< "$builds"
           targets=(win-x64)
-          if [[ "$RELEASE_PLATFORM" == "all" ]]; then targets+=(mac-arm64 mac-x64); fi
+          if [[ "$RELEASE_PLATFORM" != "windows" ]]; then targets+=(mac-arm64); fi
+          if [[ "$RELEASE_PLATFORM" == "all" ]]; then targets+=(mac-x64); fi
           for target in "${targets[@]}"; do
             jq -e --arg suffix ", $target)" 'any(.jobs[]; (.name | endswith($suffix)) and .conclusion == "success")' <<< "$builds"
             gh run download "$BUILD_RUN" --name "Jobly-$target" --dir publish
@@ -60,8 +61,10 @@ jobs:
           version = os.environ["RELEASE_TAG"][1:]
           directory = Path("publish")
           targets = [("win32", "x64", "win", "exe")]
+          if os.environ["RELEASE_PLATFORM"] != "windows":
+              targets.append(("darwin", "arm64", "mac", "dmg"))
           if os.environ["RELEASE_PLATFORM"] == "all":
-              targets.extend([("darwin", "arm64", "mac", "dmg"), ("darwin", "x64", "mac", "dmg")])
+              targets.append(("darwin", "x64", "mac", "dmg"))
           for platform, arch, label, extension in targets:
               root = f"Jobly-{version}-{platform}-{arch}"
               installer = f"Jobly-{version}-{label}-{arch}.{extension}"
