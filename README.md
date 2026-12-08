@@ -24,14 +24,15 @@ Téléchargez **Jobly 0.6.2** depuis la [Release GitHub](https://github.com/VicG
 
 | Système | Installation directe | ZIP avec guide et commande |
 | --- | --- | --- |
+| Windows x64 | [Installateur .exe](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win-x64.exe) | [ZIP Windows x64](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win32-x64.zip) |
 | macOS Apple Silicon | [Installateur .dmg](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-mac-arm64.dmg) | [ZIP Mac Apple Silicon](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-darwin-arm64.zip) |
 | macOS Intel | DMG inclus dans le ZIP | [ZIP Mac Intel vérifié sur GitHub Actions](https://github.com/VicGIT31/Jobly-job-finder-/actions/runs/48040022004/artifacts/16158164070) |
 
-**Windows x64** · La publication de la 0.6.2 est en pause.
+**Déjà installé sous Windows ?** Suivez le [guide de mise à jour PowerShell](docs/MISE_A_JOUR_WINDOWS.md).
 
 Les installateurs et les ZIP de livraison sont disponibles dans les Releases GitHub lorsqu’une version est publiée. Les archives automatiques « Source code » contiennent les sources destinées au développement.
 
-Sur Mac, ouvrez le `.dmg`, puis copiez Jobly dans Applications. Aucun Node.js, npm, Docker, PostgreSQL ou Meilisearch à installer séparément. L’état de la signature et les vérifications sont précisés dans la Release.
+Sur Windows, lancez le `.exe`. Sur Mac, ouvrez le `.dmg`, puis copiez Jobly dans Applications. Aucun Node.js, npm, Docker, PostgreSQL ou Meilisearch à installer séparément. L’état de la signature et les vérifications sont précisés dans la Release.
 
 ## Métiers et territoires
 

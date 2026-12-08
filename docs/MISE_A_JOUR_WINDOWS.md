@@ -1,16 +1,14 @@
 # Mettre à jour Jobly sous Windows
 
-> La publication de Jobly 0.6.2 pour Windows est en pause. Le guide ci-dessous sera applicable lorsque le ZIP Windows sera disponible dans la [Release GitHub](https://github.com/VicGIT31/Jobly-job-finder-/releases/tag/v0.6.2).
-
 Ce guide permet de remplacer une ancienne version par **Jobly 0.6.2**, avec une commande PowerShell. Vos favoris, recherches, candidatures et fichiers personnels restent dans votre profil local.
 
 ## 1. Télécharger le ZIP Windows
 
-À sa publication, téléchargez `Jobly-0.6.2-win32-x64.zip` dans la Release GitHub.
+[Télécharger le ZIP Windows x64 de Jobly 0.6.2](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win32-x64.zip).
 
 Enregistrez **Jobly-0.6.2-win32-x64.zip** dans le dossier **Downloads / Téléchargements de votre utilisateur**, en conservant ce nom. Ne le décompressez pas : la commande s’en charge.
 
-Le ZIP de livraison est disponible dans les fichiers de la Release GitHub. Il contient l’installateur Windows, son empreinte et le guide.
+Le ZIP contient l’installateur, son empreinte SHA-256 et le guide. Pour une installation sans PowerShell, utilisez directement [l’installateur `.exe`](https://github.com/VicGIT31/Jobly-job-finder-/releases/download/v0.6.2/Jobly-0.6.2-win-x64.exe).
 
 ## 2. Copier-coller la commande PowerShell
 
