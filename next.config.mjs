@@ -3,7 +3,21 @@ const nextConfig = {
   output: "standalone",
   // Keep the actual 127.0.0.1 origin in native-window redirects.
   skipMiddlewareUrlNormalize: true,
-  outputFileTracingExcludes: { "/*": [".cache/**/*", "reports/**/*", ".env*", "data/**/*", "build/**/*", "release/**/*", "delivery/**/*"] },
+  outputFileTracingExcludes: {
+    "/*": [
+      ".cache/**/*",
+      "reports/**/*",
+      ".env*",
+      "data/**/*",
+      "build/**/*",
+      "release/**/*",
+      "delivery/**/*",
+      "node_modules/typescript/**/*",
+      "node_modules/@img/**/*",
+      "node_modules/sharp/**/*",
+      "node_modules/caniuse-lite/**/*",
+    ],
+  },
   webpack(config, { isServer }) {
     if (!isServer) {
       // Le score de correspondance (calculé côté client sur les cartes) importe

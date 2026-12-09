@@ -1,12 +1,11 @@
 import { sourceFingerprint } from "./desktop-provenance.mjs";
 import { build } from "esbuild";
-import { cp, mkdir, readFile, writeFile, rm, readdir, stat } from "node:fs/promises";
+import { chmod, cp, lstat, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, resolve, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { createHash } from "node:crypto";
-import { chmod } from "node:fs/promises";
 import { chatGPTDevKitDirectory } from "./chatgpt-devkit.mjs";
 import { buildClaudeConnector } from "./claude-connector.mjs";
 const chatGPTDevKit = await chatGPTDevKitDirectory();
@@ -26,13 +25,56 @@ await build({
 await cp("desktop/preload.cjs", join(desktop, "preload.cjs"));
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 await buildClaudeConnector(resources, pkg.version);
-await writeFile(join(desktop, "package.json"), JSON.stringify({ name: "jobly-desktop", productName: "Jobly", version: pkg.version, description: "Tech, commerce, assurance, finance, barista et métiers animaliers en France", author: "Jobly", main: "main.cjs" }, null, 2));
+await writeFile(join(desktop, "package.json"), JSON.stringify({ name: "jobly-desktop", productName: "Jobly", version: pkg.version, description: "Recherche d’emploi nationale et analyseur de CV ATS local en France", author: "Jobly", main: "main.cjs" }, null, 2));
+
 const nativePackage = process.platform === "win32" ? "windows-x64" : `${process.platform}-${process.arch}`;
-const native = join(root, "node_modules/@embedded-postgres", nativePackage, "native");
+const nativePackageRoot = join(root, "node_modules/@embedded-postgres", nativePackage);
+const native = join(nativePackageRoot, "native");
 if (!existsSync(native)) throw new Error(`PostgreSQL non disponible pour ${process.platform}/${process.arch}. Construisez sur le système et processeur cibles.`);
-execFileSync(process.execPath, [join(root, "node_modules/@embedded-postgres", nativePackage, "scripts/hydrate-symlinks.js")], { stdio: "inherit" });
-await rm(join(resources, "postgres"), { recursive: true, force: true });
-await cp(native, join(resources, "postgres"), { recursive: true, dereference: true });
+execFileSync(process.execPath, [join(nativePackageRoot, "scripts/hydrate-symlinks.js")], { cwd: nativePackageRoot, stdio: "inherit" });
+const postgresOut = join(resources, "postgres");
+await rm(postgresOut, { recursive: true, force: true });
+// Preserve relative .dylib symlinks instead of dereferencing (saves ~178 MB of triplicate ICU/OpenSSL dylibs).
+await cp(native, postgresOut, { recursive: true, dereference: false, verbatimSymlinks: true });
+await rm(join(postgresOut, "pg-symlinks.json"), { force: true });
+
+if (process.platform === "darwin") {
+  const targetArch = process.arch === "arm64" ? "arm64" : "x86_64";
+  async function slimMachODirectory(directory) {
+    for (const entry of await readdir(directory)) {
+      const fullPath = join(directory, entry);
+      const info = await lstat(fullPath);
+      if (info.isSymbolicLink()) continue;
+      if (info.isDirectory()) {
+        await slimMachODirectory(fullPath);
+        continue;
+      }
+      if (!info.isFile()) continue;
+      const inBin = directory.endsWith("/bin") || directory.endsWith("\\bin");
+      const isMachO = inBin || entry.endsWith(".dylib") || entry.endsWith(".so");
+      if (!isMachO) continue;
+      let modified = false;
+      try {
+        const archs = execFileSync("/usr/bin/lipo", ["-archs", fullPath], { encoding: "utf8" }).trim().split(/\s+/);
+        if (archs.length > 1 && archs.includes(targetArch)) {
+          execFileSync("/usr/bin/lipo", ["-thin", targetArch, fullPath, "-output", fullPath]);
+          modified = true;
+        }
+      } catch {
+        // Non-Mach-O script in bin/ (if any) is left untouched.
+      }
+      try {
+        execFileSync("/usr/bin/strip", ["-x", fullPath], { stdio: "ignore" });
+        modified = true;
+      } catch {}
+      if (modified) {
+        execFileSync("/usr/bin/codesign", ["--force", "--sign", "-", fullPath], { stdio: "ignore" });
+      }
+    }
+  }
+  await slimMachODirectory(postgresOut);
+}
+
 await cp("prisma/migrations", join(resources, "migrations"), { recursive: true });
 await cp("desktop/delivery/DEMARRER.html", join(resources, "DEMARRER.html"));
 await cp("src/app/fonts", join(resources, "font-licenses"), { recursive: true, filter: (file) => !file.endsWith(".ttf") });
@@ -46,8 +88,9 @@ await cp(join(chatGPTDevKit, "THIRD_PARTY_NOTICES.md"), join(resources, "OpenAI-
 const runtimePlatform = `${process.platform}-${process.arch}`;
 const copilotDirectory = join(resources, "copilot");
 await rm(copilotDirectory, { recursive: true, force: true });
+// Keep only the lightweight JS client (~14 MB); the 185 MB native Copilot runtime is downloaded & SHA-512-verified on first Copilot connection.
 for (const dependency of [
-  "@microsoft/copilot-sdk", `@microsoft/copilot-sdk-${runtimePlatform}`,
+  "@microsoft/copilot-sdk",
   "koffi", `@koromix/koffi-${runtimePlatform}`, "lossless-json", "vscode-jsonrpc", "zod",
 ]) {
   const source = join(root, "node_modules", dependency);
@@ -55,7 +98,11 @@ for (const dependency of [
   await mkdir(join(destination, ".."), { recursive: true });
   await cp(source, destination, { recursive: true, dereference: true });
 }
+for (const extra of ["src", "doc", "test"]) {
+  await rm(join(copilotDirectory, "node_modules", "koffi", extra), { recursive: true, force: true });
+}
 await writeFile(join(copilotDirectory, "package.json"), '{"private":true}');
+
 const meiliManifest = JSON.parse(await readFile("desktop/meilisearch.json", "utf8"));
 const meiliAsset = meiliManifest.assets[`${process.platform}-${process.arch}`];
 if (!meiliAsset) throw new Error("Moteur de recherche absent pour cette cible");
@@ -69,7 +116,14 @@ if (!existsSync(meiliCache)) {
 }
 if (createHash("sha256").update(await readFile(meiliCache)).digest("hex") !== meiliAsset.sha256) throw new Error("Empreinte Meilisearch incorrecte ; téléchargement refusé");
 const meiliBinary = join(resources, process.platform === "win32" ? "meilisearch.exe" : "meilisearch");
-await cp(meiliCache, meiliBinary); await chmod(meiliBinary, 0o755);
+await rm(meiliBinary, { force: true });
+await cp(meiliCache, meiliBinary, { dereference: true }); await chmod(meiliBinary, 0o755);
+if (process.platform === "darwin") {
+  try {
+    execFileSync("/usr/bin/strip", ["-x", meiliBinary], { stdio: "ignore" });
+    execFileSync("/usr/bin/codesign", ["--force", "--sign", "-", meiliBinary], { stdio: "ignore" });
+  } catch {}
+}
 await cp("desktop/meilisearch.json", join(resources, "meilisearch-provenance.json"));
 
 const icon = await sharp("src/app/icon.svg").resize(1024, 1024).png().toBuffer();
@@ -102,6 +156,9 @@ await cp(serverRoot, join(resources, "server"), { recursive: true, dereference: 
   const path = relative(serverRoot, file).split(/[\\/]/);
   return (path[0] === "" || allowedRoots.has(path[0])) && !excluded.has(path.at(-1));
 } });
+for (const unusedServerPkg of ["typescript", "@img", "sharp", "caniuse-lite"]) {
+  await rm(join(resources, "server", "node_modules", unusedServerPkg), { recursive: true, force: true });
+}
 await cp(".next/static", join(resources, "server/.next/static"), { recursive: true });
 if (existsSync("public")) await cp("public", join(resources, "server/public"), { recursive: true });
 async function assertNoSecrets(directory) {

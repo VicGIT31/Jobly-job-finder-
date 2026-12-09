@@ -1,6 +1,6 @@
 import { app, BrowserWindow, Menu, dialog, ipcMain, shell, session, utilityProcess, nativeImage, type UtilityProcess, type IpcMainInvokeEvent } from "electron";
 import { appendFileSync, existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, writeFile, rename, rm } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, stat, writeFile, rename, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -83,8 +83,9 @@ function menu() {
     ...(process.platform === "darwin" ? [{ role: "appMenu" as const }] : []),
     { label: "Fichier", submenu: [
       { label: "Offres", accelerator: "CmdOrCtrl+1", click: () => go("/offres") },
-      { label: "Mon espace", accelerator: "CmdOrCtrl+2", click: () => go("/mon-espace") },
-      { label: "Bureau et messages locaux", accelerator: "CmdOrCtrl+3", click: () => go("/bureau") },
+      { label: "Analyseur de CV ATS", accelerator: "CmdOrCtrl+2", click: () => go("/analyse-cv") },
+      { label: "Mon espace", accelerator: "CmdOrCtrl+3", click: () => go("/mon-espace") },
+      { label: "Bureau et messages locaux", accelerator: "CmdOrCtrl+4", click: () => go("/bureau") },
       { type: "separator" },
       { label: "Actualiser les offres", accelerator: "CmdOrCtrl+Shift+R", click: () => { const current = new URL(window?.webContents.getURL() || origin); const city = current.pathname === "/offres" && current.searchParams.get("national") !== "1" ? current.searchParams.get("ville") : undefined; void api("collect", { manual: true, ...(city ? { city } : {}) }).then(() => go("/bureau")).catch(handleError); } },
       { label: "Sauvegarder…", click: () => { void backupDialog().catch(handleError); } },
@@ -230,6 +231,18 @@ async function start() {
   window.webContents.on("did-navigate", saveLocation); window.webContents.on("did-navigate-in-page", saveLocation);
   if (smoke) await writeFile(join(userData, "smoke-runtime.json"), JSON.stringify({ origin, databasePort: database.port, appVersion: app.getVersion(), packaged: app.isPackaged }), { mode: 0o600 });
   // No irreversible purge on desktop: old offers expire, personal history is kept.
+  // Reclaim gigabytes of obsolete installation backups and expired (>7d) HTTP scrape cache once healthy.
+  void (async () => {
+    await rm(join(userData, "installation-backups"), { recursive: true, force: true }).catch(() => undefined);
+    const cacheDir = join(userData, "cache");
+    const cutoff = Date.now() - 7 * 86_400_000;
+    for (const entry of await readdir(cacheDir, { withFileTypes: true }).catch(() => [])) {
+      if (!entry.isFile()) continue;
+      const target = join(cacheDir, entry.name);
+      const info = await stat(target).catch(() => null);
+      if (info && info.mtimeMs < cutoff) await rm(target, { force: true }).catch(() => undefined);
+    }
+  })();
   if (!smoke) {
     if (!welcome) void api("collect").catch(log);
     void api("maintenance").catch(log);

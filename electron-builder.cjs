@@ -1,6 +1,7 @@
 module.exports = {
   appId: "fr.jobly.desktop",
   productName: "Jobly",
+  electronLanguages: ["fr", "en"],
   directories: { app: "build/desktop-app", output: "release", buildResources: "desktop/assets" },
   files: ["main.cjs", "preload.cjs", "package.json", "!node_modules/**/*"],
   extraResources: [{ from: "build/desktop-resources", to: ".", filter: ["**/*", "!**/.env*", "!**/*.map", "!**/.DS_Store"] }],

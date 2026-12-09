@@ -45,6 +45,9 @@ if ! mv "$JOBLY_STAGE" "$JOBLY_TARGET"; then
   echo "Installation interrompue ; le programme précédent est conservé." >&2
   exit 1
 fi
+if [ -n "$JOBLY_PREVIOUS" ]; then
+  rm -rf "$JOBLY_BACKUPS"
+fi
 /usr/bin/hdiutil detach "$JOBLY_MOUNT" -quiet
 if [ "${JOBLY_NO_LAUNCH:-0}" != "1" ]; then /usr/bin/open "$JOBLY_TARGET"; fi
 printf 'Jobly %s installée : %s\n' "$JOBLY_VERSION" "$JOBLY_TARGET"

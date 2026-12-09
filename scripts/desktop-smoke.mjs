@@ -230,6 +230,16 @@ try {
   await page.goto(origin + "/mon-espace"); await page.locator('input[type="file"]').setInputFiles(pdfPath); await page.getByRole("button", { name: "Importer", exact: true }).click(); await page.getByText("CV mis à jour.", { exact: false }).waitFor();
   assert.equal(await page.evaluate(async () => (await fetch("/api/cv")).status),200);
   checks.push("Sélection PDF et stockage privé local du CV");
+  await page.goto(origin + "/analyse-cv");
+  await page.getByRole("heading", { name: /Analyseur de CV/ }).waitFor();
+  await page.locator("#ats-cv-drop").setInputFiles(pdfPath);
+  await page.getByRole("heading", { name: /Points à améliorer/ }).waitFor();
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Débordement ATS à ${width}px`);
+  }
+  await page.setViewportSize({ width: 1100, height: 900 });
+  checks.push("Analyseur de CV ATS local par dépôt PDF direct : score sur 100 et points à améliorer");
   await page.goto(origin + "/connexion"); await page.waitForURL(/\/offres/); assert.equal(await page.locator('input[type="password"]').count(),0);
   assert.equal(await page.evaluate(async () => (await fetch("/api/auth/session")).status),410);
   checks.push("Anciens écrans redirigés vers la recherche ; API d’authentification retirée");
