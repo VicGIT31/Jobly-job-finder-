@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { ArrowUpRight, FileText, LoaderCircle, Trash2, Upload } from "lucide-react";
+import { ArrowUpRight, FileCheck2, FileText, LoaderCircle, Trash2, Upload } from "lucide-react";
 import { deleteCv, uploadCv } from "@/server/account/actions";
 import type { ActionResult } from "@/server/auth/actions";
 
@@ -99,6 +100,17 @@ export function CvSection({
           {result.ok ? `✓ ${result.message}` : result.error}
         </p>
       )}
+
+      <Link
+        href="/analyse-cv"
+        className="flex items-center justify-between gap-3 rounded-xl border border-accent/25 bg-accent-soft/45 p-3.5 text-sm transition-colors hover:border-accent hover:bg-accent-soft/75"
+      >
+        <span className="flex items-center gap-2.5 font-medium text-ink">
+          <FileCheck2 aria-hidden="true" size={17} className="shrink-0 text-accent" />
+          <span>Obtenir mon score ATS sur 100 et les points à améliorer</span>
+        </span>
+        <ArrowUpRight aria-hidden="true" size={16} className="shrink-0 text-accent" />
+      </Link>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { CommandMenu } from "@/components/command-menu";
 
 const LINKS = [
   { href: "/offres", label: "Trouver un emploi" },
+  { href: "/analyse-cv", label: "Analyse CV" },
   { href: "/assistant", label: "Assistant" },
   { href: "/entreprises", label: "Entreprises" },
 ] as const;

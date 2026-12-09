@@ -11,12 +11,15 @@ export function CvMatchCard({
   isLoggedIn,
   hasCv,
   result,
+  offerSlug,
 }: {
   isLoggedIn: boolean;
   hasCv: boolean;
   result: CvMatchResult | null;
+  offerSlug?: string;
 }) {
   if (!isLoggedIn) return null;
+  const atsHref = offerSlug ? `/analyse-cv?offre=${encodeURIComponent(offerSlug)}` : "/analyse-cv";
 
   if (!hasCv) {
     return (
@@ -26,10 +29,10 @@ export function CvMatchCard({
           Correspondance CV
         </h2>
         <p className="mt-2 text-sm text-ink/60">
-          <Link href="/mon-espace" className="link">
-            Ajoutez votre CV
+          <Link href={atsHref} className="link">
+            Glissez votre CV dans l&apos;analyseur ATS
           </Link>{" "}
-          pour voir les mots-clés de cette offre que vous couvrez déjà.
+          pour obtenir votre score sur 100 et voir les mots-clés de cette offre que vous couvrez déjà.
         </p>
       </div>
     );
@@ -45,6 +48,9 @@ export function CvMatchCard({
         <p className="mt-2 text-sm text-ink/60">
           Cette offre ne mentionne pas de compétences techniques reconnues à comparer.
         </p>
+        <Link href={atsHref} className="link mt-3 inline-block text-xs">
+          Ouvrir le diagnostic ATS complet pour cette offre →
+        </Link>
       </div>
     );
   }
@@ -99,6 +105,10 @@ export function CvMatchCard({
           </div>
         </div>
       )}
+
+      <Link href={atsHref} className="link mt-4 inline-block text-xs">
+        Score ATS complet & points à améliorer →
+      </Link>
     </div>
   );
 }

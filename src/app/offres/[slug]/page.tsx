@@ -387,6 +387,7 @@ export default async function OffrePage({
             isLoggedIn={isLoggedIn}
             hasCv={Boolean(candidateProfile?.cvText)}
             result={cvMatchResult}
+            offerSlug={offer.slug}
           />
           <AiDraftPanel offerId={offer.id} isLoggedIn={isLoggedIn} />
 

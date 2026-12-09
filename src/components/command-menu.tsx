@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRight, Building2, CornerDownLeft, MapPin, Search, User } from "lucide-react";
+import { ArrowRight, Building2, CornerDownLeft, FileCheck2, MapPin, Search, User } from "lucide-react";
 import {
   CONTRACT_LABELS,
   CONTRACT_TYPES,
@@ -40,6 +40,14 @@ const STATIC_ITEMS: Item[] = [
     href: `/offres?ville=${encodeURIComponent(city)}&rayon=30`,
     icon: <MapPin aria-hidden="true" size={16} />,
   })),
+  {
+    id: "page-analyse-cv",
+    group: "Pages",
+    label: "Analyseur de CV (Score ATS)",
+    hint: "glisser-déposer PDF",
+    href: "/analyse-cv",
+    icon: <FileCheck2 aria-hidden="true" size={16} />,
+  },
   {
     id: "page-entreprises",
     group: "Pages",

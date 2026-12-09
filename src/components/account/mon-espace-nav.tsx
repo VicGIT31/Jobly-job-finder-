@@ -9,6 +9,7 @@ import {
   Bookmark,
   Briefcase,
   EyeOff,
+  FileCheck2,
   MousePointerClick,
   Shield,
   User,
@@ -18,6 +19,7 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 
 const ITEMS = [
   { href: "/mon-espace", label: "Profil & CV", icon: User, exact: true },
+  { href: "/analyse-cv", label: "Analyseur ATS", icon: FileCheck2, exact: false },
   { href: "/mon-espace/candidatures", label: "Candidatures", icon: Briefcase, exact: false },
   { href: "/mon-espace/sauvegardees", label: "Sauvegardées", icon: Bookmark, exact: false },
   { href: "/mon-espace/masquees", label: "Masquées", icon: EyeOff, exact: false },
