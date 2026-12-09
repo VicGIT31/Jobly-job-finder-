@@ -1,10 +1,7 @@
-# Jobly 0.6.3
+# Jobly 0.7.0
 
-- Connectez votre compte ChatGPT depuis **Assistant** pour classer les annonces avec les modèles accessibles à votre abonnement éligible. Usage local personnel non commercial.
-- Exportez le connecteur Claude Desktop pour analyser une annonce choisie. Le partage expire après 30 minutes et reste effaçable à tout moment.
-
-- Profil local par installation. Le choix de l’assistant reste modifiable depuis le menu Assistant.
-- GitHub Copilot affiche les modèles autorisés via votre propre compte GitHub. Ollama affiche les modèles conversationnels installés sur votre ordinateur.
-- Jobly collecte les offres sans clé API. Le classement local fonctionne aussi lorsque l’assistant est désactivé ou indisponible.
-- Category Manager est disponible dans la recherche et les filtres. La collecte couvre aussi les sources accessibles outre-mer.
-- Les favoris, candidatures, recherches et fichiers des versions précédentes restent compatibles.
+- **Analyseur de CV ATS local** · Ouvrez **Analyse CV** et glissez simplement votre PDF : score ATS immédiat sur 100, quatre piliers détaillés, simulation de ce que lit le robot ATS, points à améliorer classés par impact (`+X pts`) et comparaison facultative avec une offre.
+- **Application allégée (~500 Mo en moins)** · Binaires natifs optimisés par architecture, moteur Copilot téléchargé uniquement à la première connexion GitHub Copilot (vérifié par SHA-512) et suppression automatique des anciennes copies de mise à jour.
+- **ChatGPT & Claude Desktop** · Connectez un abonnement ChatGPT éligible depuis **Assistant** (usage local personnel non commercial) ou exportez le connecteur Claude Desktop pour analyser une annonce partagée (expiration à 30 minutes).
+- **Catalogue national sans clé API** · Tous les corps de métier en France (dont Category Manager, Tech, Commerce, Finance/Assurance, Barista, ASV et outre-mer), avec GitHub Copilot, Ollama ou classement local par règles.
+- Les favoris, candidatures, recherches et CV des versions précédentes sont intégralement conservés.

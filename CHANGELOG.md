@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 0.7.0
+
+- Analyseur de CV ATS 100 % local par glisser-déposer (`/analyse-cv`) : score sur 100 sur 4 piliers (Lisibilité PDF, Structure & contacts, Impact & chiffres, Compétences métiers), détection des PDF scannés, points à améliorer classés par gain de points avec exemples Avant / Après, vue parseur ATS et comparaison optionnelle à une offre.
+- Réduction majeure de la taille de l’application (~500 Mo économisés sur le paquet décompressé) : binaires PostgreSQL amincis par architecture avec liens symboliques préservés, moteur natif GitHub Copilot téléchargé à la demande avec vérification SHA-512, élagage du serveur Next.js autonome et limitation des locales Electron à FR/EN.
+- Nettoyage automatique des anciennes copies d’installation (`installation-backups`) et expiration à 7 jours du cache HTTP de collecte.
+
 ## 0.6.3
 
 - Connexion à un abonnement ChatGPT éligible dans l’Assistant de classement.
